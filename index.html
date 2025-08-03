@@ -1,0 +1,563 @@
+
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BERT Unveiled: An Interactive Journey</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Slate & Amber -->
+    <!-- Application Structure Plan: The application is designed as a single-page, scroll-based narrative journey, broken into thematic, interactive modules. This structure was chosen over a direct report-to-page mapping to create a guided learning path ideal for engineers. The flow starts with a high-level "Why BERT?" section to establish context, then moves to deconstruct its core mechanics ("How BERT Works") through interactive simulations (Attention, MLM, NSP, Embeddings). It culminates in practical application ("BERT in Action") showing fine-tuning and a "Results" dashboard to quantify its impact. This task-oriented, top-down approach allows users to build understanding layer by layer, from the conceptual to the practical, which is more intuitive and engaging than navigating a dense document. -->
+    <!-- Visualization & Content Choices:
+        - Section 1 (Intro): Goal: Inform. Method: Static text with highlighted key stats. Justification: Quickly establishes BERT's significance.
+        - Section 2 (Attention Visualizer): Goal: Compare (Bidirectional vs. Unidirectional). Method: Interactive text with on-hover heatmaps (simulated with background colors). Interaction: User hovers over words to see attention patterns. Justification: Makes the abstract concept of attention tangible and directly contrasts BERT's core innovation.
+        - Section 3 (MLM Game): Goal: Organize/Inform. Method: Interactive sentence masking game. Interaction: User clicks a button to see the 80/10/10 masking rule applied and can try to guess the masked word. Justification: Gamification makes the complex MLM pre-training objective memorable and understandable.
+        - Section 4 (NSP Quiz): Goal: Inform. Method: Simple interactive quiz. Interaction: User selects if sentences are related. Justification: Actively engages the user in the NSP task, clarifying its purpose.
+        - Section 5 (Embeddings Decomposer): Goal: Organize. Method: HTML/CSS diagram. Interaction: User types a sentence and sees it broken down into token, segment, and position embeddings (simulated). Justification: Visually deconstructs the complex input representation from Figure 2 of the paper.
+        - Section 6 (Fine-Tuning Explorer): Goal: Compare. Method: Tabbed interface showing different task adaptations. Interaction: User clicks tabs (Classification, Q&A) to see how BERT's input/output changes. Justification: Clearly demonstrates BERT's flexibility with minimal architectural change.
+        - Section 7 (Results Dashboard): Goal: Compare/Inform. Method: Interactive Bar Chart (Chart.js). Interaction: User can hover to see exact scores. Justification: Provides a quantitative, visual summary of BERT's state-of-the-art performance, making the impact clear.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .chart-container { position: relative; width: 100%; max-width: 800px; margin-left: auto; margin-right: auto; height: 400px; max-height: 50vh; }
+        .token { transition: all 0.2s ease-in-out; }
+        .token.active-hover { background-color: #fef3c7; }
+        .attention-line { transition: opacity 0.3s ease-in-out; }
+        .nav-link { transition: color 0.3s; }
+        .nav-link.active { color: #f59e0b; font-weight: 600; }
+        .smooth-scroll { scroll-behavior: smooth; }
+        .word-box { transition: background-color 0.3s, color 0.3s; }
+        .explanation-box {
+            transition: opacity 0.5s, transform 0.5s;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        .explanation-box.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 smooth-scroll">
+
+    <nav class="bg-white/80 backdrop-blur-lg sticky top-0 z-50 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <span class="font-bold text-xl text-slate-900">BERT Unveiled</span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#hero" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-slate-600 hover:text-amber-500">Home</a>
+                        <a href="#paper-summary" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-slate-600 hover:text-amber-500">Paper Summary</a>
+                        <a href="#how-it-works" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-slate-600 hover:text-amber-500">How It Works</a>
+                        <a href="#fine-tuning" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-slate-600 hover:text-amber-500">Fine-Tuning</a>
+                        <a href="#results" class="nav-link px-3 py-2 rounded-md text-sm font-medium text-slate-600 hover:text-amber-500">Results</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <section id="hero" class="py-20 md:py-32">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h1 class="text-4xl md:text-6xl font-extrabold text-slate-900 leading-tight">
+                    Understanding BERT: A Deep Dive
+                </h1>
+                <p class="mt-6 max-w-3xl mx-auto text-lg md:text-xl text-slate-600">
+                    An interactive journey into "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding". Go beyond the paper and see how BERT really works.
+                </p>
+                <div class="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <p class="text-4xl font-bold text-amber-500">7.7%</p>
+                        <p class="mt-2 text-slate-600">Absolute GLUE Score Improvement</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <p class="text-4xl font-bold text-amber-500">11</p>
+                        <p class="mt-2 text-slate-600">NLP Tasks with New SOTA Results</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-xl shadow-md">
+                        <p class="text-4xl font-bold text-amber-500">93.2</p>
+                        <p class="mt-2 text-slate-600">SQuAD v1.1 Test F1 Score</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="paper-summary" class="py-20 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-bold text-slate-900">Summary of the BERT Paper</h2>
+                    <p class="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">
+                        The BERT paper introduced a new language model that solves the problem of unidirectional context in previous models. Here's a brief summary of the key ideas.
+                    </p>
+                </div>
+                <div class="mt-12 grid grid-cols-1 md:grid-cols-2 gap-12">
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-800">The Problem: Unidirectional Context</h3>
+                        <p class="mt-4 text-slate-600">
+                            Before BERT, language models like OpenAI GPT processed text either from left-to-right or right-to-left. This unidirectional approach limited their ability to fully understand a word's meaning, as they couldn't see the full context from both sides at once. This was a major bottleneck, especially for tasks that require a holistic understanding of a sentence or document.
+                        </p>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-800">The Solution: Deep Bidirectionality</h3>
+                        <p class="mt-4 text-slate-600">
+                            BERT's key innovation is a deep bidirectional Transformer encoder. This architecture allows every word to attend to all other words in the sequence, from both the left and right, in every layer. This enables the model to learn much richer contextual representations. The paper also introduced two novel pre-training tasks: the **Masked Language Model (MLM)** and **Next Sentence Prediction (NSP)**, which collectively force the model to learn deep language understanding from vast amounts of unlabeled text.
+                        </p>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-800">The Paradigm: Pre-training and Fine-tuning</h3>
+                        <p class="mt-4 text-slate-600">
+                            BERT's power comes from a two-stage process. First, it is pre-trained on a massive corpus of unlabeled text using the MLM and NSP tasks. This creates a powerful, general-purpose language foundation. Second, this pre-trained model can be fine-tuned on specific, labeled downstream tasks (like question answering or sentiment analysis) with a minimal amount of task-specific data and a simple output layer. This makes BERT highly versatile and efficient to adapt.
+                        </p>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold text-slate-800">The Result: State-of-the-Art Performance</h3>
+                        <p class="mt-4 text-slate-600">
+                            The paper demonstrated that this approach yielded state-of-the-art results on eleven NLP tasks, including significant improvements on benchmarks like GLUE and SQuAD. This empirical success cemented BERT's place as a foundational model that revolutionized the field of Natural Language Processing.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="how-it-works" class="py-20 bg-slate-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-bold text-slate-900">How BERT Works</h2>
+                    <p class="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">BERT's magic lies in its architecture and pre-training tasks. Let's break them down interactively.</p>
+                </div>
+
+                <div class="mt-16 space-y-20">
+                    
+                    <div class="p-8 rounded-xl border border-slate-200 bg-white">
+                        <h3 class="text-2xl font-semibold text-slate-800">1. The Power of Bidirectionality</h3>
+                        <p class="mt-2 text-slate-600">Unlike previous models, BERT reads the entire sequence of words at once. This means it understands context from both the left and the right. Hover over a word below to see how it "attends" to all other words to build its meaning.</p>
+                        <div class="mt-6 bg-slate-100 p-6 rounded-lg">
+                            <p id="attention-sentence" class="text-2xl font-medium leading-relaxed">
+                                The <span class="token cursor-pointer p-1 rounded-md">quick</span> <span class="token cursor-pointer p-1 rounded-md">brown</span> <span class="token cursor-pointer p-1 rounded-md">fox</span> <span class="token cursor-pointer p-1 rounded-md">jumps</span> <span class="token cursor-pointer p-1 rounded-md">over</span> <span class="token cursor-pointer p-1 rounded-md">the</span> <span class="token cursor-pointer p-1 rounded-md">lazy</span> <span class="token cursor-pointer p-1 rounded-md">dog</span>.
+                            </p>
+                        </div>
+                        <div id="attention-explanation" class="mt-4 text-slate-600 explanation-box"></div>
+                    </div>
+
+                    <div class="p-8 rounded-xl border border-slate-200 bg-white">
+                        <h3 class="text-2xl font-semibold text-slate-800">2. Pre-training Task: Masked Language Model (MLM)</h3>
+                        <p class="mt-2 text-slate-600">BERT learns by playing a fill-in-the-blanks game. It randomly masks 15% of words in a sentence and tries to predict them. Click the button to see how it works!</p>
+                        <div class="mt-6 bg-slate-100 p-6 rounded-lg">
+                            <p id="mlm-sentence" class="text-2xl font-medium leading-relaxed">BERT is conceptually simple and empirically powerful.</p>
+                            <div id="mlm-explanation" class="mt-4 text-sm text-slate-500"></div>
+                        </div>
+                        <div class="mt-6 flex items-center gap-4">
+                            <button id="mask-button" class="px-5 py-2 bg-amber-500 text-white font-semibold rounded-lg shadow-md hover:bg-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-400 focus:ring-opacity-75">Apply Masking</button>
+                            <div id="mlm-guess-container" class="hidden flex items-center gap-2">
+                                <input type="text" id="mlm-guess-input" placeholder="Guess the word..." class="px-3 py-2 border border-slate-300 rounded-md focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                <button id="mlm-guess-button" class="px-4 py-2 bg-slate-600 text-white font-semibold rounded-lg hover:bg-slate-700">Check</button>
+                            </div>
+                            <p id="mlm-result" class="font-medium"></p>
+                        </div>
+                    </div>
+
+                    <div class="p-8 rounded-xl border border-slate-200 bg-white">
+                        <h3 class="text-2xl font-semibold text-slate-800">3. Pre-training Task: Next Sentence Prediction (NSP)</h3>
+                        <p class="mt-2 text-slate-600">BERT also learns to understand relationships between sentences. Does Sentence B logically follow Sentence A? You be the judge!</p>
+                        <div class="mt-6 bg-slate-100 p-6 rounded-lg">
+                            <p class="font-medium">Sentence A: <span id="nsp-sentence-a"></span></p>
+                            <p class="mt-2 font-medium">Sentence B: <span id="nsp-sentence-b"></span></p>
+                        </div>
+                        <div class="mt-6 flex items-center gap-4">
+                            <button id="nsp-is-next" class="px-5 py-2 bg-green-500 text-white font-semibold rounded-lg shadow-md hover:bg-green-600">IsNext</button>
+                            <button id="nsp-not-next" class="px-5 py-2 bg-red-500 text-white font-semibold rounded-lg shadow-md hover:bg-red-600">NotNext</button>
+                            <p id="nsp-result" class="font-medium"></p>
+                        </div>
+                    </div>
+
+                    <div class="p-8 rounded-xl border border-slate-200 bg-white">
+                        <h3 class="text-2xl font-semibold text-slate-800">4. Input Embeddings Decomposer</h3>
+                        <p class="mt-2 text-slate-600">BERT needs to understand not just words, but their position and which sentence they belong to. It does this by summing three types of embeddings. Type a sentence to see it deconstructed.</p>
+                        <div class="mt-4">
+                            <input type="text" id="embedding-input" class="w-full px-4 py-3 border border-slate-300 rounded-lg" placeholder="Type a sentence here, e.g., The fox jumps.">
+                        </div>
+                        <div id="embedding-output" class="mt-6 grid grid-cols-1 md:grid-cols-3 gap-6 text-center"></div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+        
+        <section id="fine-tuning" class="py-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-bold text-slate-900">From Pre-training to Fine-tuning</h2>
+                    <p class="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">The pre-trained BERT model is a generalist. To make it a specialist, we fine-tune it on specific tasks with minimal changes.</p>
+                </div>
+                <div class="mt-12 max-w-4xl mx-auto">
+                    <div class="border-b border-slate-200">
+                        <nav class="-mb-px flex space-x-8" aria-label="Tabs">
+                            <button id="tab-classification" class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm text-amber-600 border-amber-500">
+                                Sentence Classification
+                            </button>
+                            <button id="tab-qa" class="tab-button whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm text-slate-500 border-transparent hover:text-slate-700 hover:border-slate-300">
+                                Question Answering
+                            </button>
+                        </nav>
+                    </div>
+                    <div id="tab-content-classification" class="tab-content mt-8">
+                        <h4 class="text-xl font-semibold">Task: Sentiment Analysis</h4>
+                        <p class="mt-2 text-slate-600">For tasks like sentiment analysis, we only need a single classification label for the whole sentence. BERT is designed for this: we use the final hidden state of the special `[CLS]` token as the input to a simple classifier.</p>
+                        <div class="mt-6 bg-white p-6 rounded-xl shadow-md">
+                            <p class="font-mono text-sm bg-slate-100 p-4 rounded-lg">
+                                <span class="text-red-600">[CLS]</span> The movie was great! <span class="text-red-600">[SEP]</span>
+                            </p>
+                            <div class="mt-4 flex items-center justify-center text-center">
+                                <div class="p-4 bg-slate-200 rounded-lg font-semibold">BERT Model</div>
+                                <div class="w-16 h-1 bg-slate-300 mx-2"></div>
+                                <div class="p-4 bg-amber-100 rounded-lg font-semibold text-amber-800">[CLS] Output</div>
+                                <div class="w-16 h-1 bg-slate-300 mx-2"></div>
+                                <div class="p-4 bg-green-100 rounded-lg font-semibold text-green-800">Classifier (Positive/Negative)</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="tab-content-qa" class="tab-content mt-8 hidden">
+                         <h4 class="text-xl font-semibold">Task: Question Answering (e.g., SQuAD)</h4>
+                        <p class="mt-2 text-slate-600">For tasks like question answering, we need to identify a span of text in the passage that answers the question. BERT handles this by feeding the final hidden state of every token in the passage into two simple classifiers to find the start and end of the answer.</p>
+                        <div class="mt-6 bg-white p-6 rounded-xl shadow-md">
+                            <p class="font-mono text-sm bg-slate-100 p-4 rounded-lg">
+                                <span class="text-red-600">[CLS]</span> Where is the capital? <span class="text-red-600">[SEP]</span> Paris is the capital of France. <span class="text-red-600">[SEP]</span>
+                            </p>
+                            <div class="mt-4 flex flex-col items-center justify-center text-center">
+                                <div class="p-4 bg-slate-200 rounded-lg font-semibold">BERT Model</div>
+                                <div class="h-8 w-1 bg-slate-300 my-2"></div>
+                                <div class="p-4 bg-amber-100 rounded-lg font-semibold text-amber-800">All Token Outputs</div>
+                                <div class="h-8 w-1 bg-slate-300 my-2"></div>
+                                <div class="flex gap-4">
+                                    <div class="p-4 bg-green-100 rounded-lg font-semibold text-green-800">Start Token Classifier</div>
+                                    <div class="p-4 bg-blue-100 rounded-lg font-semibold text-blue-800">End Token Classifier</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="results" class="py-20 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-bold text-slate-900">Empirical Power: The Results</h2>
+                    <p class="mt-4 text-lg text-slate-600 max-w-2xl mx-auto">BERT's innovations led to significant, measurable improvements across major NLP benchmarks.</p>
+                </div>
+                <div class="mt-12">
+                    <div class="chart-container">
+                        <canvas id="resultsChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-800 text-slate-400">
+        <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8 text-center">
+            <p>Interactive experience designed to deconstruct the 2018 paper by Devlin et al.</p>
+            <p class="mt-2 text-sm">Built with HTML, Tailwind CSS, and Chart.js.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const initAttentionVisualizer = () => {
+                const sentence = document.getElementById('attention-sentence');
+                const tokens = sentence.querySelectorAll('.token');
+                const explanationBox = document.getElementById('attention-explanation');
+
+                tokens.forEach(token => {
+                    token.addEventListener('mouseenter', () => {
+                        explanationBox.classList.add('visible');
+                        explanationBox.textContent = `When processing "${token.textContent}", BERT considers its relationship with every other word, both before and after.`;
+                        tokens.forEach(t => {
+                            if (t !== token) {
+                                t.style.backgroundColor = 'rgba(251, 191, 36, 0.3)';
+                            } else {
+                                t.classList.add('active-hover');
+                            }
+                        });
+                    });
+
+                    token.addEventListener('mouseleave', () => {
+                        explanationBox.classList.remove('visible');
+                        tokens.forEach(t => {
+                            t.style.backgroundColor = '';
+                            t.classList.remove('active-hover');
+                        });
+                    });
+                });
+            };
+
+            const initMLMGame = () => {
+                const maskButton = document.getElementById('mask-button');
+                const mlmSentenceEl = document.getElementById('mlm-sentence');
+                const mlmExplanationEl = document.getElementById('mlm-explanation');
+                const guessContainer = document.getElementById('mlm-guess-container');
+                const guessInput = document.getElementById('mlm-guess-input');
+                const guessButton = document.getElementById('mlm-guess-button');
+                const resultEl = document.getElementById('mlm-result');
+
+                const originalSentence = "BERT is conceptually simple and empirically powerful.";
+                let maskedWord = '';
+                let maskedIndex = -1;
+
+                maskButton.addEventListener('click', () => {
+                    resultEl.textContent = '';
+                    guessInput.value = '';
+                    guessContainer.classList.add('hidden');
+                    
+                    const words = originalSentence.split(' ');
+                    const maskableIndices = words.map((_, i) => i);
+                    const numToMask = Math.max(1, Math.floor(words.length * 0.15));
+                    
+                    let maskedSentenceWords = [...words];
+                    let explanation = `Applying the 15% masking rule (${numToMask} word(s)): `;
+                    let maskedForGuessing = false;
+
+                    for (let i = 0; i < numToMask; i++) {
+                        const randIndex = Math.floor(Math.random() * maskableIndices.length);
+                        const wordIndex = maskableIndices.splice(randIndex, 1)[0];
+                        const originalWord = words[wordIndex];
+                        const rand = Math.random();
+
+                        if (rand < 0.8 && !maskedForGuessing) {
+                            maskedSentenceWords[wordIndex] = `<span class="bg-amber-200 text-amber-800 px-2 py-1 rounded">[MASK]</span>`;
+                            explanation += `"${originalWord}" was replaced with [MASK]. `;
+                            maskedWord = originalWord;
+                            maskedIndex = wordIndex;
+                            maskedForGuessing = true;
+                        } else if (rand < 0.9) {
+                            const randomWord = words[Math.floor(Math.random() * words.length)];
+                            maskedSentenceWords[wordIndex] = `<span class="bg-red-200 text-red-800 px-2 py-1 rounded">${randomWord}</span>`;
+                             explanation += `"${originalWord}" was replaced with a random word ("${randomWord}"). `;
+                        } else {
+                            maskedSentenceWords[wordIndex] = `<span class="bg-slate-300 text-slate-700 px-2 py-1 rounded">${originalWord}</span>`;
+                            explanation += `"${originalWord}" was left unchanged. `;
+                        }
+                    }
+                    
+                    mlmSentenceEl.innerHTML = maskedSentenceWords.join(' ');
+                    mlmExplanationEl.textContent = explanation + "This forces the model to learn robust contextual representations.";
+
+                    if(maskedForGuessing) {
+                        guessContainer.classList.remove('hidden');
+                    }
+                });
+                
+                guessButton.addEventListener('click', () => {
+                    if (guessInput.value.toLowerCase().replace(/[^a-z]/gi, '') === maskedWord.toLowerCase().replace(/[^a-z]/gi, '')) {
+                        resultEl.textContent = 'Correct!';
+                        resultEl.className = 'font-medium text-green-600';
+                    } else {
+                        resultEl.textContent = `Incorrect. The word was "${maskedWord}".`;
+                        resultEl.className = 'font-medium text-red-600';
+                    }
+                });
+            };
+
+            const initNSPQuiz = () => {
+                const sentenceAEl = document.getElementById('nsp-sentence-a');
+                const sentenceBEl = document.getElementById('nsp-sentence-b');
+                const isNextButton = document.getElementById('nsp-is-next');
+                const notNextButton = document.getElementById('nsp-not-next');
+                const resultEl = document.getElementById('nsp-result');
+
+                const pairs = [
+                    { a: "The sun rises in the east.", b: "It sets in the west.", isNext: true, explanation: "This is a logical sequence." },
+                    { a: "I enjoy reading books.", b: "The car needs a new tire.", isNext: false, explanation: "These sentences are unrelated." },
+                    { a: "She studied hard for the exam.", b: "As a result, she got a perfect score.", isNext: true, explanation: "Sentence B is a direct consequence of A." },
+                    { a: "The meeting is at 3 PM.", b: "Blue is my favorite color.", isNext: false, explanation: "These topics are completely different." }
+                ];
+                let currentPair;
+
+                function loadNewPair() {
+                    resultEl.textContent = '';
+                    currentPair = pairs[Math.floor(Math.random() * pairs.length)];
+                    sentenceAEl.textContent = currentPair.a;
+                    sentenceBEl.textContent = currentPair.b;
+                }
+
+                function checkAnswer(isNextGuess) {
+                    if (isNextGuess === currentPair.isNext) {
+                        resultEl.textContent = `Correct! ${currentPair.explanation}`;
+                        resultEl.className = 'font-medium text-green-600';
+                    } else {
+                        resultEl.textContent = `Incorrect. ${currentPair.explanation}`;
+                        resultEl.className = 'font-medium text-red-600';
+                    }
+                    setTimeout(loadNewPair, 3000);
+                }
+
+                isNextButton.addEventListener('click', () => checkAnswer(true));
+                notNextButton.addEventListener('click', () => checkAnswer(false));
+                
+                loadNewPair();
+            };
+
+            const initEmbeddingDecomposer = () => {
+                const inputEl = document.getElementById('embedding-input');
+                const outputEl = document.getElementById('embedding-output');
+
+                function renderEmbeddings(sentence) {
+                    outputEl.innerHTML = '';
+                    if (!sentence.trim()) return;
+
+                    const words = ['[CLS]', ...sentence.split(' ').filter(w => w), '[SEP]'];
+                    
+                    words.forEach((word, index) => {
+                        const container = document.createElement('div');
+                        container.className = 'bg-white p-4 rounded-lg shadow space-y-3';
+                        
+                        const wordEl = document.createElement('h4');
+                        wordEl.className = 'text-lg font-bold text-slate-900';
+                        wordEl.textContent = word;
+
+                        const tokenEmb = document.createElement('div');
+                        tokenEmb.className = 'flex items-center justify-between text-sm';
+                        tokenEmb.innerHTML = `<span>Token Emb:</span><div class="h-2 w-16 bg-blue-300 rounded-full"></div>`;
+                        
+                        const segmentEmb = document.createElement('div');
+                        segmentEmb.className = 'flex items-center justify-between text-sm';
+                        segmentEmb.innerHTML = `<span>Segment Emb:</span><div class="h-2 w-16 bg-green-300 rounded-full"></div>`;
+
+                        const posEmb = document.createElement('div');
+                        posEmb.className = 'flex items-center justify-between text-sm';
+                        posEmb.innerHTML = `<span>Position Emb:</span><div class="h-2 w-16 bg-red-300 rounded-full"></div>`;
+
+                        const sumEmb = document.createElement('div');
+                        sumEmb.className = 'flex items-center justify-between text-sm font-semibold border-t pt-2 mt-2';
+                        sumEmb.innerHTML = `<span>Final Input:</span><div class="h-3 w-20 bg-amber-400 rounded-full"></div>`;
+                        
+                        container.append(wordEl, tokenEmb, segmentEmb, posEmb, sumEmb);
+                        outputEl.appendChild(container);
+                    });
+                }
+
+                inputEl.addEventListener('keyup', (e) => {
+                    renderEmbeddings(e.target.value);
+                });
+                 renderEmbeddings("The fox jumps.");
+            };
+
+            const initTabs = () => {
+                const tabs = document.querySelectorAll('.tab-button');
+                const contents = document.querySelectorAll('.tab-content');
+
+                tabs.forEach(tab => {
+                    tab.addEventListener('click', () => {
+                        tabs.forEach(t => {
+                            t.classList.remove('text-amber-600', 'border-amber-500');
+                            t.classList.add('text-slate-500', 'border-transparent');
+                        });
+                        tab.classList.add('text-amber-600', 'border-amber-500');
+                        tab.classList.remove('text-slate-500', 'border-transparent');
+
+                        contents.forEach(content => content.classList.add('hidden'));
+                        const targetId = tab.id.replace('tab-', 'tab-content-');
+                        document.getElementById(targetId).classList.remove('hidden');
+                    });
+                });
+            };
+
+            const initResultsChart = () => {
+                const ctx = document.getElementById('resultsChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['MNLI', 'QNLI', 'SQuAD v1.1', 'SQuAD v2.0', 'GLUE'],
+                        datasets: [{
+                            label: 'Previous SOTA',
+                            data: [82.1, 82.3, 91.7, 78.0, 72.8],
+                            backgroundColor: 'rgba(100, 116, 139, 0.6)',
+                            borderColor: 'rgba(100, 116, 139, 1)',
+                            borderWidth: 1
+                        }, {
+                            label: 'BERT_LARGE',
+                            data: [86.7, 91.1, 93.2, 83.1, 80.5],
+                            backgroundColor: 'rgba(251, 191, 36, 0.6)',
+                            borderColor: 'rgba(251, 191, 36, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'BERT Performance vs. Previous State-of-the-Art',
+                                font: { size: 18 }
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            label += context.parsed.y + '%';
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                min: 70,
+                                title: {
+                                    display: true,
+                                    text: 'Accuracy / F1 Score'
+                                }
+                            }
+                        }
+                    }
+                });
+            };
+            
+            const initNavScroll = () => {
+                const sections = document.querySelectorAll('section[id]');
+                const navLinks = document.querySelectorAll('.nav-link');
+
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            navLinks.forEach(link => {
+                                link.classList.remove('active');
+                                if (link.getAttribute('href').substring(1) === entry.target.id) {
+                                    link.classList.add('active');
+                                }
+                            });
+                        }
+                    });
+                }, { rootMargin: "-50% 0px -50% 0px" });
+
+                sections.forEach(section => {
+                    observer.observe(section);
+                });
+            };
+
+            initAttentionVisualizer();
+            initMLMGame();
+            initNSPQuiz();
+            initEmbeddingDecomposer();
+            initTabs();
+            initResultsChart();
+            initNavScroll();
+        });
+    </script>
+</body>
+</html>
